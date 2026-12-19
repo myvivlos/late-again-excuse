@@ -18,6 +18,9 @@ Free to download. Your boss will never know."""
 
 CHAR_LIMITS = (1, 500)
 OUTPUT_FILENAME = "entry.txt"
+EXPECTED_SHA256 = (
+    "1e70b46a8b85ee6030b6a9ad39cef13b95f333ab7f0a75f7faa7de059ec048c7"
+)
 
 
 def build_entry(text: str | None = None) -> str:
@@ -69,9 +72,16 @@ def write_entry(out_dir: str | os.PathLike[str]) -> Path:
 
 
 def main() -> None:
-    """Run the entry generator using ``MAKEFUN_OUTPUT_DIR`` and ``MAKEFUN_VERBOSE``."""
+    """Run the entry generator using ``MAKEFUN_OUTPUT_DIR``, ``MAKEFUN_VERIFY``, and ``MAKEFUN_VERBOSE``."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     target_path = write_entry(out_dir)
+    if os.environ.get("MAKEFUN_VERIFY") == "1":
+        raw = target_path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest != EXPECTED_SHA256:
+            raise SystemExit(
+                f"Verify failed: expected sha256 {EXPECTED_SHA256}, got {digest}."
+            )
     if os.environ.get("MAKEFUN_VERBOSE") == "1":
         raw = target_path.read_bytes()
         text = raw.decode("utf-8")
