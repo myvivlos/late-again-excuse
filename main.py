@@ -25,6 +25,7 @@ EXPECTED_SHA256 = (
 
 def build_entry(text: str | None = None) -> str:
     """Validate and return the entry text against the competition gate.
+    The fixed listing is never rewritten, only checked.
 
     Ensures the text is a ``str``, encodable as UTF-8, within ``CHAR_LIMITS``
     characters inclusive, and not whitespace-only. Raises ``SystemExit`` with a
